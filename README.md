@@ -22,8 +22,9 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 |---|---|
 | Skill `spring-boot-best-practices` | Terminado y evaluado (100% de verificaciones con skill vs. 52% sin skill) |
 | Proyecto Spring Boot en este workspace | Generado (Spring Boot 4.2.0, Java 25), compila y pasa los tests |
-| Componentes `Customer` e `Invoice` | Creados; `Customer` se inyecta en `Invoice` por atributo |
-| Endpoint `GET /api/invoices` | Devuelve la factura con su cliente como `InvoiceDto` |
+| Componentes `Customer` e `Invoice` | Creados; `Invoice` recibe `Customer` y sus items por constructor |
+| Items de la factura | `Item` (producto + cantidad) y `Product` (nombre, precio, createAt, updateAt) |
+| Endpoint `GET /api/invoices` | Devuelve la factura con cliente, items y total como `InvoiceDto` |
 | Persistencia (JPA/PostgreSQL) | No incluida (se agrega bajo demanda) |
 
 ## Estructura del repositorio
@@ -38,6 +39,8 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 ├── mvnw, mvnw.cmd, .mvn/wrapper/      # Maven Wrapper
 ├── src/main/java/com/alexis/course/claude/springboot/springdi/app/
 │   ├── SpringDiApplication.java       # clase principal
+│   ├── config/
+│   │   └── AppConfig.java             # bean con la lista de items de la factura
 │   ├── controllers/
 │   │   └── InvoiceController.java     # GET /api/invoices
 │   ├── services/
@@ -45,10 +48,14 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 │   │   └── InvoiceServiceImpl.java    # implementación
 │   ├── models/
 │   │   ├── Customer.java              # componente: cliente
-│   │   └── Invoice.java               # componente: factura (Customer inyectado por atributo)
+│   │   ├── Invoice.java               # componente: factura (Customer e items por constructor)
+│   │   ├── Item.java                  # línea: producto + cantidad
+│   │   └── Product.java               # nombre, precio, createAt, updateAt
 │   ├── dto/
 │   │   ├── CustomerDto.java           # record
-│   │   └── InvoiceDto.java            # record
+│   │   ├── InvoiceDto.java            # record (incluye items y total)
+│   │   ├── ItemDto.java               # record
+│   │   └── ProductDto.java            # record (sin fechas de auditoría)
 │   ├── mappers/
 │   │   └── InvoiceMapper.java         # componentes -> DTOs
 │   ├── repositories/                  # vacío por ahora
@@ -56,7 +63,7 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 ├── src/main/resources/application.properties   # Swagger UI, Actuator y datos de ejemplo
 ├── src/test/java/com/alexis/course/claude/springboot/springdi/app/
 │   ├── SpringDiApplicationTests.java  # arranque del contexto
-│   ├── InvoiceInjectionTests.java     # inyección de Customer en Invoice
+│   ├── InvoiceInjectionTests.java     # inyección de Customer e items, totales
 │   └── InvoiceControllerTests.java    # endpoint GET /api/invoices
 └── .claude/skills/
     ├── spring-boot-best-practices/    # el skill
@@ -238,3 +245,8 @@ claude plugin eval . --allow-tools Write,Edit,Bash --scaffold
 - `application.properties` se lee en ISO-8859-1: los acentos se escriben como escapes Unicode
   (`P\u00e9rez`), si no Spring los lee mal (`PÃ©rez`).
 - Se actualizó la estructura del proyecto en `CLAUDE.md` y en este README con las clases actuales.
+- `Invoice` pasó a recibir `Customer` por constructor (antes por atributo).
+- Se agregaron los items de la factura: `Product` (nombre, precio `BigDecimal`, `createAt`, `updateAt`)
+  e `Item` (producto + cantidad, con su importe). La lista se registra como bean en `config/AppConfig`
+  y se inyecta en `Invoice` por constructor; `Invoice.getTotal()` suma los importes.
+  `GET /api/invoices` ahora devuelve `items` y `total`; `ProductDto` no expone `createAt`/`updateAt`.

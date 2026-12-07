@@ -1,26 +1,34 @@
 package com.alexis.course.claude.springboot.springdi.app.models;
 
+import java.math.BigDecimal;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * Factura. Es un componente de Spring y recibe el {@link Customer} por inyección de dependencias
- * mediante atributo (field injection con {@code @Autowired}).
+ * Factura. Es un componente de Spring que recibe por constructor el {@link Customer} y la lista de
+ * {@link Item} (bean {@code itemsInvoice} definido en {@code AppConfig}).
  */
 @Component
 public class Invoice {
 
     private final Customer customer;
+    private final List<Item> items;
 
     @Value("${invoice.description}")
     private String description;
 
-    Invoice(Customer customer) {
+    Invoice(Customer customer, List<Item> items) {
         this.customer = customer;
+        this.items = items;
     }
 
     public Customer getCustomer() {
         return customer;
+    }
+
+    public List<Item> getItems() {
+        return items;
     }
 
     public String getDescription() {
@@ -29,5 +37,12 @@ public class Invoice {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    /** Total de la factura: suma de los importes de cada item. */
+    public BigDecimal getTotal() {
+        return items.stream()
+                .map(Item::getTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }

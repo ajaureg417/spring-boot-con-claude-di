@@ -35,6 +35,8 @@ Es el ejemplo del curso de **inyección de dependencias (DI)**.
 ├── mvnw, mvnw.cmd, .mvn/wrapper/           # Maven Wrapper (usar siempre en lugar de mvn)
 ├── src/main/java/com/alexis/course/claude/springboot/springdi/app/
 │   ├── SpringDiApplication.java
+│   ├── config/
+│   │   └── AppConfig.java                  # @Bean List<Item> itemsInvoice (productos de ejemplo)
 │   ├── controllers/
 │   │   └── InvoiceController.java          # GET /api/invoices -> InvoiceDto
 │   ├── services/
@@ -42,18 +44,22 @@ Es el ejemplo del curso de **inyección de dependencias (DI)**.
 │   │   └── InvoiceServiceImpl.java         # recibe Invoice + InvoiceMapper por constructor
 │   ├── models/
 │   │   ├── Customer.java                   # @Component, datos desde customer.* (properties)
-│   │   └── Invoice.java                    # @Component, Customer inyectado por atributo (@Autowired)
+│   │   ├── Invoice.java                    # @Component, recibe Customer y List<Item> por constructor; getTotal()
+│   │   ├── Item.java                       # POJO: product + quantity; getTotal()
+│   │   └── Product.java                    # POJO: name, price (BigDecimal), createAt, updateAt
 │   ├── dto/
 │   │   ├── CustomerDto.java                # record(name, lastname)
-│   │   └── InvoiceDto.java                 # record(description, CustomerDto customer)
+│   │   ├── InvoiceDto.java                 # record(description, customer, items, total)
+│   │   ├── ItemDto.java                    # record(product, quantity, total)
+│   │   └── ProductDto.java                 # record(name, price), sin createAt/updateAt
 │   ├── mappers/
-│   │   └── InvoiceMapper.java              # Invoice/Customer -> DTOs
+│   │   └── InvoiceMapper.java              # Invoice/Customer/Item/Product -> DTOs
 │   ├── repositories/                       # vacío (aún sin persistencia)
 │   └── exceptions/                         # vacío
 ├── src/main/resources/application.properties   # Swagger UI, Actuator y datos de customer/invoice
 ├── src/test/java/com/alexis/course/claude/springboot/springdi/app/
 │   ├── SpringDiApplicationTests.java       # contextLoads
-│   ├── InvoiceInjectionTests.java          # verifica la inyección de Customer en Invoice
+│   ├── InvoiceInjectionTests.java          # inyección de Customer e items en Invoice, totales
 │   └── InvoiceControllerTests.java         # MockMvc sobre GET /api/invoices
 ├── README.md            # documentación y uso; actualizar tras cada cambio
 └── .claude/skills/spring-boot-best-practices/
@@ -61,8 +67,9 @@ Es el ejemplo del curso de **inyección de dependencias (DI)**.
 
 Notas del proyecto:
 
-- `Invoice` usa inyección **por atributo** a propósito (es el ejemplo de DI pedido); el resto del código
-  sigue la regla del skill de inyección por constructor.
+- `Invoice` recibe `Customer` y la lista de items **por constructor** (los items vienen del bean
+  `itemsInvoice` de `AppConfig`). `Product` e `Item` son POJOs, no beans.
+- Las fechas `createAt`/`updateAt` de `Product` no se exponen en la API (regla del skill).
 - `application.properties` se lee en ISO-8859-1: escribir tildes y ñ como escapes Unicode (`P\u00e9rez`).
 - Los packages vacíos no se versionan en git hasta que tengan clases.
 

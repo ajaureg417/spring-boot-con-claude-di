@@ -25,6 +25,12 @@ class InvoiceControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.description").value("Compras de oficina"))
                 .andExpect(jsonPath("$.customer.name").value("Juan"))
+                .andExpect(jsonPath("$.items.length()").value(3))
+                .andExpect(jsonPath("$.items[0].product.name").value("Monitor 24 pulgadas"))
+                .andExpect(jsonPath("$.items[0].quantity").value(2))
+                .andExpect(jsonPath("$.items[0].product.createAt").doesNotExist())
+                .andExpect(jsonPath("$.items[0].product.updateAt").doesNotExist())
+                .andExpect(jsonPath("$.total").value(605.5))
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
 
         // El JSON se escribe en UTF-8; se lee así para comparar correctamente los acentos.
