@@ -1,0 +1,100 @@
+# =========================================================
+# Claude Code: workspaces y resultados de evaluaciones de skills
+# =========================================================
+# Salidas de las pruebas del skill (proyectos generados, benchmark, grading)
+.claude/skills/*-workspace/
+# Casos de prueba de los skills y los reportes de `claude plugin eval`
+.claude/skills/*/evals/
+# Configuración local/personal de Claude Code (permisos, rutas propias)
+.claude/settings.local.json
+CLAUDE.local.md
+
+# =========================================================
+# Maven / Spring Boot
+# =========================================================
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+HELP.md
+*.log
+logs/
+
+# =========================================================
+# Variables de entorno y archivos sensibles
+# =========================================================
+.env
+.env.*
+!.env.example
+*.env
+# Perfiles de Spring con credenciales locales
+application-local.properties
+application-secret*.properties
+src/main/resources/application-local.properties
+# Certificados, llaves y keystores
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.truststore
+# Credenciales en general
+credentials*.json
+secrets*.json
+*.secret
+.netrc
+.pgpass
+
+# =========================================================
+# IDEs y editores
+# =========================================================
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### Eclipse / STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+# =========================================================
+# Python (scripts del skill)
+# =========================================================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# =========================================================
+# Sistema operativo
+# =========================================================
+.DS_Store
+Thumbs.db
+desktop.ini
