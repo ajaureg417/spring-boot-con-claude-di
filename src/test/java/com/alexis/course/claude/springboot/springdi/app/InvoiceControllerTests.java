@@ -1,0 +1,33 @@
+package com.alexis.course.claude.springboot.springdi.app;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.nio.charset.StandardCharsets;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class InvoiceControllerTests {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void showReturnsInvoiceWithInjectedCustomer() throws Exception {
+        String body = mockMvc.perform(get("/api/invoices"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.description").value("Compras de oficina"))
+                .andExpect(jsonPath("$.customer.name").value("Juan"))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        // El JSON se escribe en UTF-8; se lee así para comparar correctamente los acentos.
+        assertThat(body).contains("\"lastname\":\"Pérez\"");
+    }
+}

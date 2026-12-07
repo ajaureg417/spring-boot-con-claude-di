@@ -21,7 +21,9 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 | Elemento | Estado |
 |---|---|
 | Skill `spring-boot-best-practices` | Terminado y evaluado (100% de verificaciones con skill vs. 52% sin skill) |
-| Proyecto Spring Boot en este workspace | Generado (Spring Boot 4.2.0, Java 25), compila; aún sin recursos |
+| Proyecto Spring Boot en este workspace | Generado (Spring Boot 4.2.0, Java 25), compila y pasa los tests |
+| Componentes `Customer` e `Invoice` | Creados; `Customer` se inyecta en `Invoice` por atributo |
+| Endpoint `GET /api/invoices` | Devuelve la factura con su cliente como `InvoiceDto` |
 | Persistencia (JPA/PostgreSQL) | No incluida (se agrega bajo demanda) |
 
 ## Estructura del repositorio
@@ -39,7 +41,7 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 │   ├── controllers/                   # endpoints REST
 │   ├── services/                      # interface + Impl
 │   ├── repositories/                  # acceso a datos
-│   ├── models/                        # entidades
+│   ├── models/                        # entidades y componentes (Customer, Invoice)
 │   ├── dto/                           # records request/response
 │   ├── mappers/                       # entity <-> dto
 │   └── exceptions/                    # errores y manejador global
@@ -178,6 +180,7 @@ URLs útiles una vez arrancada:
 - Swagger UI: http://localhost:8080/swagger-ui.html
 - OpenAPI: http://localhost:8080/v3/api-docs
 - Health: http://localhost:8080/actuator/health
+- Factura de ejemplo (DI): http://localhost:8080/api/invoices
 
 ## Evaluaciones del skill
 
@@ -214,3 +217,12 @@ claude plugin eval . --allow-tools Write,Edit,Bash --scaffold
   `com.alexis.course.claude.springboot.springdi.app`, dependencias base (web, validation,
   springdoc-openapi, devtools, actuator), Maven Wrapper y packages de capas vacíos. Sin JPA/PostgreSQL.
 - `CLAUDE.md` y este README documentan la estructura del proyecto.
+- Se agregaron los componentes `Customer` e `Invoice` (`models/`), ambos `@Component`. `Customer` se
+  inyecta en `Invoice` por atributo (`@Autowired` en el campo), a propósito para el ejemplo de DI; sus
+  datos se leen de `application.properties` (`customer.*`, `invoice.description`). Test:
+  `InvoiceInjectionTests`.
+- Se agregó `InvoiceController` (`GET /api/invoices`) siguiendo las capas: `InvoiceService` +
+  `InvoiceServiceImpl`, `InvoiceMapper` y los records `InvoiceDto` / `CustomerDto`. Test:
+  `InvoiceControllerTests`.
+- `application.properties` se lee en ISO-8859-1: los acentos se escriben como escapes Unicode
+  (`P\u00e9rez`), si no Spring los lee mal (`PÃ©rez`).
