@@ -2,10 +2,17 @@ package com.alexis.course.claude.springboot.springdi.app.config;
 
 import com.alexis.course.claude.springboot.springdi.app.models.Item;
 import com.alexis.course.claude.springboot.springdi.app.models.Product;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.Resource;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Registra como beans las listas de items disponibles para la factura. Hay más de un bean de tipo
@@ -40,5 +47,18 @@ public class AppConfig {
                 new Item(rice, 3),
                 new Item(apples, 2),
                 new Item(eggs, 1));
+    }
+
+    /**
+     * Items leídos desde {@code classpath:json/items.json} con el {@link JsonMapper} (Jackson) que
+     * configura Spring Boot. Es la lista que usa la factura.
+     */
+    @Bean
+    List<Item> itemsInvoiceJson(@Value("classpath:json/items.json") Resource itemsJson, JsonMapper jsonMapper) {
+        try (InputStream in = itemsJson.getInputStream()) {
+            return List.copyOf(jsonMapper.readValue(in, new TypeReference<List<Item>>() { }));
+        } catch (IOException e) {
+            throw new UncheckedIOException("No se pudo leer " + itemsJson.getDescription(), e);
+        }
     }
 }

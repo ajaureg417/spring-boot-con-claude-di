@@ -24,7 +24,7 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 | Proyecto Spring Boot en este workspace | Generado (Spring Boot 4.2.0, Java 25), compila y pasa los tests |
 | Componentes `Customer` e `Invoice` | Creados; `Invoice` recibe `Customer` y sus items por constructor |
 | Items de la factura | `Item` (producto + cantidad) y `Product` (nombre, precio, createAt, updateAt) |
-| Listas de items | Oficina (`itemsInvoice`, la que usa la factura) y supermercado (`itemsInvoiceSupermarket`) |
+| Listas de items | Oficina (`itemsInvoice`), supermercado (`itemsInvoiceSupermarket`) y JSON (`itemsInvoiceJson`, 8 items, la que usa la factura) |
 | Endpoint `GET /api/invoices` | Devuelve la factura con cliente, items y total como `InvoiceDto` |
 | Persistencia (JPA/PostgreSQL) | No incluida (se agrega bajo demanda) |
 
@@ -41,7 +41,7 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 ├── src/main/java/com/alexis/course/claude/springboot/springdi/app/
 │   ├── SpringDiApplication.java       # clase principal
 │   ├── config/
-│   │   └── AppConfig.java             # listas de items: oficina y supermercado
+│   │   └── AppConfig.java             # listas de items: oficina, supermercado y JSON
 │   ├── controllers/
 │   │   └── InvoiceController.java     # GET /api/invoices
 │   ├── services/
@@ -61,7 +61,9 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 │   │   └── InvoiceMapper.java         # componentes -> DTOs
 │   ├── repositories/                  # vacío por ahora
 │   └── exceptions/                    # vacío por ahora
-├── src/main/resources/application.properties   # Swagger UI, Actuator y datos de ejemplo
+├── src/main/resources/
+│   ├── application.properties         # Swagger UI, Actuator y datos de ejemplo
+│   └── json/items.json                # 8 items de la factura
 ├── src/test/java/com/alexis/course/claude/springboot/springdi/app/
 │   ├── SpringDiApplicationTests.java  # arranque del contexto
 │   ├── InvoiceInjectionTests.java     # inyección de Customer e items, totales
@@ -254,3 +256,7 @@ claude plugin eval . --allow-tools Write,Edit,Bash --scaffold
 - Se agregó una segunda lista de items, de supermercado (`itemsInvoiceSupermarket`: leche, pan, arroz,
   manzanas y huevos; total 24.40). Al haber dos beans `List<Item>`, `Invoice` elige la de oficina con
   `@Qualifier("itemsInvoice")`.
+- Se agregó `src/main/resources/json/items.json` con 8 items (producto con nombre y precio, y cantidad).
+  `AppConfig` lo lee con el `JsonMapper` de Spring Boot como bean `itemsInvoiceJson`, y `Invoice` pasa a
+  usar esa lista (`@Qualifier("itemsInvoiceJson")`); el total de la factura es 2047.79. Para cambiar los
+  items basta editar el JSON.

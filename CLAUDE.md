@@ -36,7 +36,7 @@ Es el ejemplo del curso de **inyección de dependencias (DI)**.
 ├── src/main/java/com/alexis/course/claude/springboot/springdi/app/
 │   ├── SpringDiApplication.java
 │   ├── config/
-│   │   └── AppConfig.java                  # @Bean List<Item>: itemsInvoice (oficina) e itemsInvoiceSupermarket
+│   │   └── AppConfig.java                  # @Bean List<Item>: itemsInvoice, itemsInvoiceSupermarket, itemsInvoiceJson
 │   ├── controllers/
 │   │   └── InvoiceController.java          # GET /api/invoices -> InvoiceDto
 │   ├── services/
@@ -56,7 +56,9 @@ Es el ejemplo del curso de **inyección de dependencias (DI)**.
 │   │   └── InvoiceMapper.java              # Invoice/Customer/Item/Product -> DTOs
 │   ├── repositories/                       # vacío (aún sin persistencia)
 │   └── exceptions/                         # vacío
-├── src/main/resources/application.properties   # Swagger UI, Actuator y datos de customer/invoice
+├── src/main/resources/
+│   ├── application.properties              # Swagger UI, Actuator y datos de customer/invoice
+│   └── json/items.json                     # 8 items (product{name, price}, quantity) que usa la factura
 ├── src/test/java/com/alexis/course/claude/springboot/springdi/app/
 │   ├── SpringDiApplicationTests.java       # contextLoads
 │   ├── InvoiceInjectionTests.java          # inyección de Customer e items en Invoice, totales
@@ -67,9 +69,10 @@ Es el ejemplo del curso de **inyección de dependencias (DI)**.
 
 Notas del proyecto:
 
-- `Invoice` recibe `Customer` y la lista de items **por constructor**. `AppConfig` define dos beans
-  `List<Item>` (`itemsInvoice` de oficina e `itemsInvoiceSupermarket`), así que `Invoice` elige uno con
-  `@Qualifier("itemsInvoice")`; para usar la de supermercado basta cambiar el nombre del qualifier. `Product` e `Item` son POJOs, no beans.
+- `Invoice` recibe `Customer` y la lista de items **por constructor**. `AppConfig` define tres beans
+  `List<Item>`: `itemsInvoice` (oficina), `itemsInvoiceSupermarket` e `itemsInvoiceJson` (leída de
+  `json/items.json` con el `JsonMapper` de Jackson 3, paquete `tools.jackson`). `Invoice` usa
+  `@Qualifier("itemsInvoiceJson")`; para usar otra lista basta cambiar el nombre del qualifier. `Product` e `Item` son POJOs, no beans.
 - Las fechas `createAt`/`updateAt` de `Product` no se exponen en la API (regla del skill).
 - `application.properties` se lee en ISO-8859-1: escribir tildes y ñ como escapes Unicode (`P\u00e9rez`).
 - Los packages vacíos no se versionan en git hasta que tengan clases.

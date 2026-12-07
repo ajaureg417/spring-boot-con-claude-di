@@ -34,13 +34,16 @@ class InvoiceInjectionTests {
     }
 
     @Test
-    void itemsAreInjectedIntoInvoice() {
-        assertThat(invoice.getItems()).hasSize(3);
-        assertThat(invoice.getItems().getFirst().getProduct().getName()).isEqualTo("Monitor 24 pulgadas");
-        assertThat(invoice.getItems().getFirst().getProduct().getCreateAt()).isNotNull();
-        assertThat(invoice.getItems().getFirst().getTotal()).isEqualByComparingTo("500.00");
-        // 2 x 250.00 + 1 x 45.50 + 3 x 20.00
-        assertThat(invoice.getTotal()).isEqualByComparingTo(new BigDecimal("605.50"));
+    void itemsAreReadFromJsonAndInjectedIntoInvoice() {
+        assertThat(invoice.getItems()).hasSize(8);
+        Item first = invoice.getItems().getFirst();
+        assertThat(first.getProduct().getName()).isEqualTo("Notebook 14 pulgadas");
+        assertThat(first.getQuantity()).isEqualTo(1);
+        assertThat(first.getProduct().getCreateAt()).isNotNull();
+        assertThat(first.getProduct().getUpdateAt()).isNotNull();
+        assertThat(invoice.getItems().get(2).getProduct().getName()).isEqualTo("Teclado mecánico");
+        // 899.99 + 2x320.00 + 2x45.50 + 3x20.00 + 210.00 + 2x35.90 + 10x5.25 + 6x3.75
+        assertThat(invoice.getTotal()).isEqualByComparingTo(new BigDecimal("2047.79"));
     }
 
     @Test
@@ -50,7 +53,7 @@ class InvoiceInjectionTests {
         // 4 x 1.20 + 2 x 2.50 + 3 x 1.80 + 2 x 2.90 + 1 x 3.40
         BigDecimal total = supermarketItems.stream().map(Item::getTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
         assertThat(total).isEqualByComparingTo("24.40");
-        // la factura sigue usando la lista de oficina
+        // la factura usa la lista del JSON, no la de supermercado
         assertThat(invoice.getItems()).isNotSameAs(supermarketItems);
     }
 }

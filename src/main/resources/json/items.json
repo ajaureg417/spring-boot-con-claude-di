@@ -1,0 +1,10 @@
+[
+  { "product": { "name": "Notebook 14 pulgadas", "price": 899.99 }, "quantity": 1 },
+  { "product": { "name": "Monitor 27 pulgadas", "price": 320.00 }, "quantity": 2 },
+  { "product": { "name": "Teclado mecánico", "price": 45.50 }, "quantity": 2 },
+  { "product": { "name": "Mouse inalámbrico", "price": 20.00 }, "quantity": 3 },
+  { "product": { "name": "Silla ergonómica", "price": 210.00 }, "quantity": 1 },
+  { "product": { "name": "Lámpara de escritorio", "price": 35.90 }, "quantity": 2 },
+  { "product": { "name": "Resma papel A4", "price": 5.25 }, "quantity": 10 },
+  { "product": { "name": "Cuaderno espiral", "price": 3.75 }, "quantity": 6 }
+]

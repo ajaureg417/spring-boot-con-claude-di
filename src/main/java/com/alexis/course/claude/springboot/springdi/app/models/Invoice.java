@@ -8,8 +8,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * Factura. Es un componente de Spring que recibe por constructor el {@link Customer} y la lista de
- * {@link Item}. {@code AppConfig} define dos listas ({@code itemsInvoice}: oficina,
- * {@code itemsInvoiceSupermarket}: supermercado); el {@code @Qualifier} elige cuál usar.
+ * {@link Item}. {@code AppConfig} define tres listas ({@code itemsInvoice}: oficina,
+ * {@code itemsInvoiceSupermarket}: supermercado, {@code itemsInvoiceJson}: leída de
+ * {@code json/items.json}); el {@code @Qualifier} elige cuál usar.
  */
 @Component
 public class Invoice {
@@ -20,7 +21,7 @@ public class Invoice {
     @Value("${invoice.description}")
     private String description;
 
-    Invoice(Customer customer, @Qualifier("itemsInvoice") List<Item> items) {
+    Invoice(Customer customer, @Qualifier("itemsInvoiceJson") List<Item> items) {
         this.customer = customer;
         this.items = items;
     }
