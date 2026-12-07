@@ -24,6 +24,7 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 | Proyecto Spring Boot en este workspace | Generado (Spring Boot 4.2.0, Java 25), compila y pasa los tests |
 | Componentes `Customer` e `Invoice` | Creados; `Invoice` recibe `Customer` y sus items por constructor |
 | Items de la factura | `Item` (producto + cantidad) y `Product` (nombre, precio, createAt, updateAt) |
+| Listas de items | Oficina (`itemsInvoice`, la que usa la factura) y supermercado (`itemsInvoiceSupermarket`) |
 | Endpoint `GET /api/invoices` | Devuelve la factura con cliente, items y total como `InvoiceDto` |
 | Persistencia (JPA/PostgreSQL) | No incluida (se agrega bajo demanda) |
 
@@ -40,7 +41,7 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 ├── src/main/java/com/alexis/course/claude/springboot/springdi/app/
 │   ├── SpringDiApplication.java       # clase principal
 │   ├── config/
-│   │   └── AppConfig.java             # bean con la lista de items de la factura
+│   │   └── AppConfig.java             # listas de items: oficina y supermercado
 │   ├── controllers/
 │   │   └── InvoiceController.java     # GET /api/invoices
 │   ├── services/
@@ -250,3 +251,6 @@ claude plugin eval . --allow-tools Write,Edit,Bash --scaffold
   e `Item` (producto + cantidad, con su importe). La lista se registra como bean en `config/AppConfig`
   y se inyecta en `Invoice` por constructor; `Invoice.getTotal()` suma los importes.
   `GET /api/invoices` ahora devuelve `items` y `total`; `ProductDto` no expone `createAt`/`updateAt`.
+- Se agregó una segunda lista de items, de supermercado (`itemsInvoiceSupermarket`: leche, pan, arroz,
+  manzanas y huevos; total 24.40). Al haber dos beans `List<Item>`, `Invoice` elige la de oficina con
+  `@Qualifier("itemsInvoice")`.

@@ -2,12 +2,14 @@ package com.alexis.course.claude.springboot.springdi.app.models;
 
 import java.math.BigDecimal;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
  * Factura. Es un componente de Spring que recibe por constructor el {@link Customer} y la lista de
- * {@link Item} (bean {@code itemsInvoice} definido en {@code AppConfig}).
+ * {@link Item}. {@code AppConfig} define dos listas ({@code itemsInvoice}: oficina,
+ * {@code itemsInvoiceSupermarket}: supermercado); el {@code @Qualifier} elige cuál usar.
  */
 @Component
 public class Invoice {
@@ -18,7 +20,7 @@ public class Invoice {
     @Value("${invoice.description}")
     private String description;
 
-    Invoice(Customer customer, List<Item> items) {
+    Invoice(Customer customer, @Qualifier("itemsInvoice") List<Item> items) {
         this.customer = customer;
         this.items = items;
     }

@@ -36,7 +36,7 @@ Es el ejemplo del curso de **inyección de dependencias (DI)**.
 ├── src/main/java/com/alexis/course/claude/springboot/springdi/app/
 │   ├── SpringDiApplication.java
 │   ├── config/
-│   │   └── AppConfig.java                  # @Bean List<Item> itemsInvoice (productos de ejemplo)
+│   │   └── AppConfig.java                  # @Bean List<Item>: itemsInvoice (oficina) e itemsInvoiceSupermarket
 │   ├── controllers/
 │   │   └── InvoiceController.java          # GET /api/invoices -> InvoiceDto
 │   ├── services/
@@ -67,8 +67,9 @@ Es el ejemplo del curso de **inyección de dependencias (DI)**.
 
 Notas del proyecto:
 
-- `Invoice` recibe `Customer` y la lista de items **por constructor** (los items vienen del bean
-  `itemsInvoice` de `AppConfig`). `Product` e `Item` son POJOs, no beans.
+- `Invoice` recibe `Customer` y la lista de items **por constructor**. `AppConfig` define dos beans
+  `List<Item>` (`itemsInvoice` de oficina e `itemsInvoiceSupermarket`), así que `Invoice` elige uno con
+  `@Qualifier("itemsInvoice")`; para usar la de supermercado basta cambiar el nombre del qualifier. `Product` e `Item` son POJOs, no beans.
 - Las fechas `createAt`/`updateAt` de `Product` no se exponen en la API (regla del skill).
 - `application.properties` se lee en ISO-8859-1: escribir tildes y ñ como escapes Unicode (`P\u00e9rez`).
 - Los packages vacíos no se versionan en git hasta que tengan clases.
