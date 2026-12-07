@@ -38,15 +38,26 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 ├── mvnw, mvnw.cmd, .mvn/wrapper/      # Maven Wrapper
 ├── src/main/java/com/alexis/course/claude/springboot/springdi/app/
 │   ├── SpringDiApplication.java       # clase principal
-│   ├── controllers/                   # endpoints REST
-│   ├── services/                      # interface + Impl
-│   ├── repositories/                  # acceso a datos
-│   ├── models/                        # entidades y componentes (Customer, Invoice)
-│   ├── dto/                           # records request/response
-│   ├── mappers/                       # entity <-> dto
-│   └── exceptions/                    # errores y manejador global
-├── src/main/resources/application.properties   # Swagger UI + Actuator
-├── src/test/java/.../SpringDiApplicationTests.java
+│   ├── controllers/
+│   │   └── InvoiceController.java     # GET /api/invoices
+│   ├── services/
+│   │   ├── InvoiceService.java        # contrato (interface)
+│   │   └── InvoiceServiceImpl.java    # implementación
+│   ├── models/
+│   │   ├── Customer.java              # componente: cliente
+│   │   └── Invoice.java               # componente: factura (Customer inyectado por atributo)
+│   ├── dto/
+│   │   ├── CustomerDto.java           # record
+│   │   └── InvoiceDto.java            # record
+│   ├── mappers/
+│   │   └── InvoiceMapper.java         # componentes -> DTOs
+│   ├── repositories/                  # vacío por ahora
+│   └── exceptions/                    # vacío por ahora
+├── src/main/resources/application.properties   # Swagger UI, Actuator y datos de ejemplo
+├── src/test/java/com/alexis/course/claude/springboot/springdi/app/
+│   ├── SpringDiApplicationTests.java  # arranque del contexto
+│   ├── InvoiceInjectionTests.java     # inyección de Customer en Invoice
+│   └── InvoiceControllerTests.java    # endpoint GET /api/invoices
 └── .claude/skills/
     ├── spring-boot-best-practices/    # el skill
     │   ├── SKILL.md                   # instrucciones principales
@@ -226,3 +237,4 @@ claude plugin eval . --allow-tools Write,Edit,Bash --scaffold
   `InvoiceControllerTests`.
 - `application.properties` se lee en ISO-8859-1: los acentos se escriben como escapes Unicode
   (`P\u00e9rez`), si no Spring los lee mal (`PÃ©rez`).
+- Se actualizó la estructura del proyecto en `CLAUDE.md` y en este README con las clases actuales.
