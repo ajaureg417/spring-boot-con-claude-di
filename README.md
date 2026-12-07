@@ -21,7 +21,8 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 | Elemento | Estado |
 |---|---|
 | Skill `spring-boot-best-practices` | Terminado y evaluado (100% de verificaciones con skill vs. 52% sin skill) |
-| Proyecto Spring Boot en este workspace | Aún no generado |
+| Proyecto Spring Boot en este workspace | Generado (Spring Boot 4.2.0, Java 25), compila; aún sin recursos |
+| Persistencia (JPA/PostgreSQL) | No incluida (se agrega bajo demanda) |
 
 ## Estructura del repositorio
 
@@ -30,6 +31,20 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 ├── .gitignore                         # qué no se sube al repositorio
 ├── CLAUDE.md                          # skills disponibles y reglas de activación
 ├── README.md                          # este archivo
+├── .gitattributes                     # finales de línea (generado por Initializr)
+├── pom.xml                            # Spring Boot 4.2.0, Java 25
+├── mvnw, mvnw.cmd, .mvn/wrapper/      # Maven Wrapper
+├── src/main/java/com/alexis/course/claude/springboot/springdi/app/
+│   ├── SpringDiApplication.java       # clase principal
+│   ├── controllers/                   # endpoints REST
+│   ├── services/                      # interface + Impl
+│   ├── repositories/                  # acceso a datos
+│   ├── models/                        # entidades
+│   ├── dto/                           # records request/response
+│   ├── mappers/                       # entity <-> dto
+│   └── exceptions/                    # errores y manejador global
+├── src/main/resources/application.properties   # Swagger UI + Actuator
+├── src/test/java/.../SpringDiApplicationTests.java
 └── .claude/skills/
     ├── spring-boot-best-practices/    # el skill
     │   ├── SKILL.md                   # instrucciones principales
@@ -195,3 +210,7 @@ claude plugin eval . --allow-tools Write,Edit,Bash --scaffold
 - Se agregó `.gitignore`: excluye workspaces/resultados de evaluaciones, `target/`, configuración local de
   Claude Code, variables de entorno, credenciales y archivos de IDE.
 - Los casos de prueba (`evals/`) de los skills también quedan fuera del repositorio.
+- Se generó el proyecto Spring Boot con el skill: Boot 4.2.0, Java 25, package
+  `com.alexis.course.claude.springboot.springdi.app`, dependencias base (web, validation,
+  springdoc-openapi, devtools, actuator), Maven Wrapper y packages de capas vacíos. Sin JPA/PostgreSQL.
+- `CLAUDE.md` y este README documentan la estructura del proyecto.
