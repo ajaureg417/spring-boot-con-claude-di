@@ -27,6 +27,10 @@ class InvoiceInjectionTests {
     private List<Item> invoiceItems;
 
     @Autowired
+    @Qualifier("itemsInvoiceCsv")
+    private List<Item> csvItems;
+
+    @Autowired
     @Qualifier("itemsInvoiceSupermarket")
     private List<Item> supermarketItems;
 
@@ -67,5 +71,20 @@ class InvoiceInjectionTests {
         // @PurchaseLines resuelve el bean itemsInvoiceJson y es la misma lista que recibe la factura
         assertThat(invoiceItems).hasSize(8);
         assertThat(invoice.getItems()).isSameAs(invoiceItems);
+    }
+
+    @Test
+    void csvItemsAreReadFromFlatFile() {
+        assertThat(csvItems).hasSize(10);
+        Item first = csvItems.getFirst();
+        assertThat(first.getProduct().getName()).isEqualTo("Lápiz grafito HB");
+        assertThat(first.getProduct().getPrice()).isEqualByComparingTo("0.80");
+        assertThat(first.getQuantity()).isEqualTo(12);
+        assertThat(first.getProduct().getCreateAt()).isNotNull();
+        assertThat(csvItems.getLast().getProduct().getName()).isEqualTo("Cinta adhesiva");
+        BigDecimal total = csvItems.stream().map(Item::getTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        assertThat(total).isEqualByComparingTo("72.40");
+        // la factura sigue usando la lista marcada con @PurchaseLines (JSON)
+        assertThat(invoice.getItems()).isNotSameAs(csvItems);
     }
 }

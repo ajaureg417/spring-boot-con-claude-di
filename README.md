@@ -24,7 +24,7 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 | Proyecto Spring Boot en este workspace | Generado (Spring Boot 4.2.0, Java 25), compila y pasa los tests |
 | Componentes `Customer` e `Invoice` | Creados; `Invoice` recibe `Customer` y sus items por constructor |
 | Items de la factura | `Item` (producto + cantidad) y `Product` (nombre, precio, createAt, updateAt) |
-| Listas de items | Oficina (`itemsInvoice`), supermercado (`itemsInvoiceSupermarket`) y JSON (`itemsInvoiceJson`, 8 items, la que usa la factura) |
+| Listas de items | Oficina (`itemsInvoice`), supermercado (`itemsInvoiceSupermarket`) y JSON (`itemsInvoiceJson`, 8 items, la que usa la factura) y CSV (`itemsInvoiceCsv`, 10 items) |
 | Calificador propio `@PurchaseLines` | Marca la lista que recibe `Invoice` (hoy la del JSON) |
 | Endpoint `GET /api/invoices` | Devuelve la factura con cliente, items y total como `InvoiceDto` |
 | Persistencia (JPA/PostgreSQL) | No incluida (se agrega bajo demanda) |
@@ -42,7 +42,7 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 ├── src/main/java/com/alexis/course/claude/springboot/springdi/app/
 │   ├── SpringDiApplication.java       # clase principal
 │   ├── config/
-│   │   └── AppConfig.java             # listas de items: oficina, supermercado y JSON
+│   │   └── AppConfig.java             # listas de items: oficina, supermercado, JSON y CSV
 │   ├── controllers/
 │   │   └── InvoiceController.java     # GET /api/invoices
 │   ├── qualifiers/
@@ -66,6 +66,7 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 │   └── exceptions/                    # vacío por ahora
 ├── src/main/resources/
 │   ├── application.properties         # Swagger UI, Actuator y datos de ejemplo
+│   ├── csv/items.csv                  # 10 items en archivo plano
 │   └── json/items.json                # 8 items de la factura
 ├── src/test/java/com/alexis/course/claude/springboot/springdi/app/
 │   ├── SpringDiApplicationTests.java  # arranque del contexto
@@ -267,3 +268,7 @@ claude plugin eval . --allow-tools Write,Edit,Bash --scaffold
   `@Qualifier`. Marca el bean `itemsInvoiceJson` y el parámetro del constructor de `Invoice`, en lugar de
   `@Qualifier("itemsInvoiceJson")`. Para cambiar la lista de la factura se mueve `@PurchaseLines` a otro
   `@Bean` de `AppConfig`.
+- Se agregó `src/main/resources/csv/items.csv` con 10 items de papelería (`name,price,quantity`, UTF-8,
+  con cabecera; total 72.40). `AppConfig` lo lee como bean `itemsInvoiceCsv` con un parser simple que
+  indica la línea si una fila está mal formada. La factura sigue usando la lista JSON; para usar la del
+  CSV se mueve `@PurchaseLines` a `itemsInvoiceCsv`.

@@ -36,7 +36,7 @@ Es el ejemplo del curso de **inyección de dependencias (DI)**.
 ├── src/main/java/com/alexis/course/claude/springboot/springdi/app/
 │   ├── SpringDiApplication.java
 │   ├── config/
-│   │   └── AppConfig.java                  # @Bean List<Item>: itemsInvoice, itemsInvoiceSupermarket, itemsInvoiceJson
+│   │   └── AppConfig.java                  # @Bean List<Item>: itemsInvoice, itemsInvoiceSupermarket, itemsInvoiceJson, itemsInvoiceCsv
 │   ├── controllers/
 │   │   └── InvoiceController.java          # GET /api/invoices -> InvoiceDto
 │   ├── qualifiers/
@@ -60,6 +60,7 @@ Es el ejemplo del curso de **inyección de dependencias (DI)**.
 │   └── exceptions/                         # vacío
 ├── src/main/resources/
 │   ├── application.properties              # Swagger UI, Actuator y datos de customer/invoice
+│   ├── csv/items.csv                       # 10 items: name,price,quantity (UTF-8, con cabecera)
 │   └── json/items.json                     # 8 items (product{name, price}, quantity) que usa la factura
 ├── src/test/java/com/alexis/course/claude/springboot/springdi/app/
 │   ├── SpringDiApplicationTests.java       # contextLoads
@@ -71,9 +72,10 @@ Es el ejemplo del curso de **inyección de dependencias (DI)**.
 
 Notas del proyecto:
 
-- `Invoice` recibe `Customer` y la lista de items **por constructor**. `AppConfig` define tres beans
+- `Invoice` recibe `Customer` y la lista de items **por constructor**. `AppConfig` define cuatro beans
   `List<Item>`: `itemsInvoice` (oficina), `itemsInvoiceSupermarket` e `itemsInvoiceJson` (leída de
-  `json/items.json` con el `JsonMapper` de Jackson 3, paquete `tools.jackson`). `Invoice` recibe la
+  `json/items.json` con el `JsonMapper` de Jackson 3, paquete `tools.jackson`) e `itemsInvoiceCsv`
+  (leída de `csv/items.csv` con un parser propio: UTF-8, separador coma, sin comas en los nombres). `Invoice` recibe la
   lista marcada con el calificador propio `@PurchaseLines` (hoy `itemsInvoiceJson`); para usar otra
   lista se mueve `@PurchaseLines` a otro `@Bean` de `AppConfig`, sin tocar `Invoice`. `Product` e `Item` son POJOs, no beans.
 - Las fechas `createAt`/`updateAt` de `Product` no se exponen en la API (regla del skill).

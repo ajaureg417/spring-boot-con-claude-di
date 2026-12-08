@@ -3,10 +3,14 @@ package com.alexis.course.claude.springboot.springdi.app.config;
 import com.alexis.course.claude.springboot.springdi.app.models.Item;
 import com.alexis.course.claude.springboot.springdi.app.models.Product;
 import com.alexis.course.claude.springboot.springdi.app.qualifiers.PurchaseLines;
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -62,6 +66,45 @@ public class AppConfig {
             return List.copyOf(jsonMapper.readValue(in, new TypeReference<List<Item>>() { }));
         } catch (IOException e) {
             throw new UncheckedIOException("No se pudo leer " + itemsJson.getDescription(), e);
+        }
+    }
+
+    /**
+     * Items leídos desde el archivo plano {@code classpath:csv/items.csv} (UTF-8, separado por comas,
+     * con cabecera {@code name,price,quantity}). Las líneas vacías se ignoran.
+     */
+    @Bean
+    List<Item> itemsInvoiceCsv(@Value("classpath:csv/items.csv") Resource itemsCsv) {
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(itemsCsv.getInputStream(), StandardCharsets.UTF_8))) {
+            List<Item> items = new ArrayList<>();
+            String line = reader.readLine(); // cabecera
+            int lineNumber = 1;
+            while ((line = reader.readLine()) != null) {
+                lineNumber++;
+                if (line.isBlank()) {
+                    continue;
+                }
+                items.add(parseCsvLine(line, lineNumber));
+            }
+            return List.copyOf(items);
+        } catch (IOException e) {
+            throw new UncheckedIOException("No se pudo leer " + itemsCsv.getDescription(), e);
+        }
+    }
+
+    private static Item parseCsvLine(String line, int lineNumber) {
+        String[] columns = line.split(",", -1);
+        if (columns.length != 3) {
+            throw new IllegalStateException(
+                    "csv/items.csv línea " + lineNumber + ": se esperaban 3 columnas (name,price,quantity)");
+        }
+        try {
+            Product product = new Product(columns[0].trim(), new BigDecimal(columns[1].trim()));
+            return new Item(product, Integer.valueOf(columns[2].trim()));
+        } catch (NumberFormatException e) {
+            throw new IllegalStateException(
+                    "csv/items.csv línea " + lineNumber + ": precio o cantidad no numéricos", e);
         }
     }
 }
