@@ -2,6 +2,7 @@ package com.alexis.course.claude.springboot.springdi.app.config;
 
 import com.alexis.course.claude.springboot.springdi.app.models.Item;
 import com.alexis.course.claude.springboot.springdi.app.models.Product;
+import com.alexis.course.claude.springboot.springdi.app.qualifiers.PurchaseLines;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -16,7 +17,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Registra como beans las listas de items disponibles para la factura. Hay más de un bean de tipo
- * {@code List<Item>}, así que {@code Invoice} elige uno por nombre con {@code @Qualifier}.
+ * {@code List<Item>}; la que recibe {@code Invoice} es la marcada con el calificador propio
+ * {@link PurchaseLines}. Para cambiarla, mueve {@code @PurchaseLines} a otro de estos métodos.
  */
 @Configuration
 public class AppConfig {
@@ -51,9 +53,10 @@ public class AppConfig {
 
     /**
      * Items leídos desde {@code classpath:json/items.json} con el {@link JsonMapper} (Jackson) que
-     * configura Spring Boot. Es la lista que usa la factura.
+     * configura Spring Boot. Es la lista que usa la factura (marcada con {@link PurchaseLines}).
      */
     @Bean
+    @PurchaseLines
     List<Item> itemsInvoiceJson(@Value("classpath:json/items.json") Resource itemsJson, JsonMapper jsonMapper) {
         try (InputStream in = itemsJson.getInputStream()) {
             return List.copyOf(jsonMapper.readValue(in, new TypeReference<List<Item>>() { }));

@@ -39,6 +39,8 @@ Es el ejemplo del curso de **inyección de dependencias (DI)**.
 │   │   └── AppConfig.java                  # @Bean List<Item>: itemsInvoice, itemsInvoiceSupermarket, itemsInvoiceJson
 │   ├── controllers/
 │   │   └── InvoiceController.java          # GET /api/invoices -> InvoiceDto
+│   ├── qualifiers/
+│   │   └── PurchaseLines.java              # calificador propio (@Qualifier meta-anotado) para la lista de la factura
 │   ├── services/
 │   │   ├── InvoiceService.java             # contrato
 │   │   └── InvoiceServiceImpl.java         # recibe Invoice + InvoiceMapper por constructor
@@ -71,8 +73,9 @@ Notas del proyecto:
 
 - `Invoice` recibe `Customer` y la lista de items **por constructor**. `AppConfig` define tres beans
   `List<Item>`: `itemsInvoice` (oficina), `itemsInvoiceSupermarket` e `itemsInvoiceJson` (leída de
-  `json/items.json` con el `JsonMapper` de Jackson 3, paquete `tools.jackson`). `Invoice` usa
-  `@Qualifier("itemsInvoiceJson")`; para usar otra lista basta cambiar el nombre del qualifier. `Product` e `Item` son POJOs, no beans.
+  `json/items.json` con el `JsonMapper` de Jackson 3, paquete `tools.jackson`). `Invoice` recibe la
+  lista marcada con el calificador propio `@PurchaseLines` (hoy `itemsInvoiceJson`); para usar otra
+  lista se mueve `@PurchaseLines` a otro `@Bean` de `AppConfig`, sin tocar `Invoice`. `Product` e `Item` son POJOs, no beans.
 - Las fechas `createAt`/`updateAt` de `Product` no se exponen en la API (regla del skill).
 - `application.properties` se lee en ISO-8859-1: escribir tildes y ñ como escapes Unicode (`P\u00e9rez`).
 - Los packages vacíos no se versionan en git hasta que tengan clases.

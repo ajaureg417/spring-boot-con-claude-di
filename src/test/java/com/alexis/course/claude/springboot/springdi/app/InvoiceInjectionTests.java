@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.alexis.course.claude.springboot.springdi.app.models.Customer;
 import com.alexis.course.claude.springboot.springdi.app.models.Invoice;
 import com.alexis.course.claude.springboot.springdi.app.models.Item;
+import com.alexis.course.claude.springboot.springdi.app.qualifiers.PurchaseLines;
 import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,10 @@ class InvoiceInjectionTests {
 
     @Autowired
     private Customer customer;
+
+    @Autowired
+    @PurchaseLines
+    private List<Item> invoiceItems;
 
     @Autowired
     @Qualifier("itemsInvoiceSupermarket")
@@ -55,5 +60,12 @@ class InvoiceInjectionTests {
         assertThat(total).isEqualByComparingTo("24.40");
         // la factura usa la lista del JSON, no la de supermercado
         assertThat(invoice.getItems()).isNotSameAs(supermarketItems);
+    }
+
+    @Test
+    void customQualifierSelectsJsonItems() {
+        // @PurchaseLines resuelve el bean itemsInvoiceJson y es la misma lista que recibe la factura
+        assertThat(invoiceItems).hasSize(8);
+        assertThat(invoice.getItems()).isSameAs(invoiceItems);
     }
 }

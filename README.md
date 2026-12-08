@@ -25,6 +25,7 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 | Componentes `Customer` e `Invoice` | Creados; `Invoice` recibe `Customer` y sus items por constructor |
 | Items de la factura | `Item` (producto + cantidad) y `Product` (nombre, precio, createAt, updateAt) |
 | Listas de items | Oficina (`itemsInvoice`), supermercado (`itemsInvoiceSupermarket`) y JSON (`itemsInvoiceJson`, 8 items, la que usa la factura) |
+| Calificador propio `@PurchaseLines` | Marca la lista que recibe `Invoice` (hoy la del JSON) |
 | Endpoint `GET /api/invoices` | Devuelve la factura con cliente, items y total como `InvoiceDto` |
 | Persistencia (JPA/PostgreSQL) | No incluida (se agrega bajo demanda) |
 
@@ -44,6 +45,8 @@ que genera y mantiene proyectos Spring Boot con una arquitectura por capas consi
 │   │   └── AppConfig.java             # listas de items: oficina, supermercado y JSON
 │   ├── controllers/
 │   │   └── InvoiceController.java     # GET /api/invoices
+│   ├── qualifiers/
+│   │   └── PurchaseLines.java         # calificador propio para la lista de la factura
 │   ├── services/
 │   │   ├── InvoiceService.java        # contrato (interface)
 │   │   └── InvoiceServiceImpl.java    # implementación
@@ -260,3 +263,7 @@ claude plugin eval . --allow-tools Write,Edit,Bash --scaffold
   `AppConfig` lo lee con el `JsonMapper` de Spring Boot como bean `itemsInvoiceJson`, y `Invoice` pasa a
   usar esa lista (`@Qualifier("itemsInvoiceJson")`); el total de la factura es 2047.79. Para cambiar los
   items basta editar el JSON.
+- Se creó el calificador propio `@PurchaseLines` (`qualifiers/`), una anotación meta-anotada con
+  `@Qualifier`. Marca el bean `itemsInvoiceJson` y el parámetro del constructor de `Invoice`, en lugar de
+  `@Qualifier("itemsInvoiceJson")`. Para cambiar la lista de la factura se mueve `@PurchaseLines` a otro
+  `@Bean` de `AppConfig`.
